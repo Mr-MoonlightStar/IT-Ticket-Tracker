@@ -13,7 +13,7 @@ erDiagram
         string name
         string email
         string password
-        string role "user | admin"
+        string role "user | engineer | admin"
         date createdAt
     }
 
@@ -25,7 +25,8 @@ erDiagram
         string priority "High | Medium | Low"
         string status "Open | In Progress | Resolved"
         ObjectId createdBy FK
-        ObjectId assignedTo FK
+        ObjectId assignedTo FK "engineer, auto-assigned or reassigned by admin"
+        boolean acknowledged
         date createdAt
         date slaAckDeadline
         date slaResolveDeadline
@@ -44,8 +45,9 @@ erDiagram
 ```
 
 **Relationships:**
-- One **User** can create many **Tickets** (`createdBy`)
-- One **User** (admin) can be assigned many **Tickets** (`assignedTo`)
+- One **User** (role: user) can create many **Tickets** (`createdBy`)
+- One **User** (role: engineer) can be assigned many **Tickets** (`assignedTo`)
+- One **User** (role: admin) can create **Engineer** accounts and reassign any **Ticket**
 - One **Ticket** can have many **Comments**
 - One **User** can write many **Comments**
 
@@ -80,16 +82,26 @@ Base URL: `/api`
 { "token": "jwt_token_here", "user": { "id": "...", "role": "user" } }
 ```
 
+**POST /auth/create-engineer**
+```json
+// Request (Admin only)
+{ "name": "Rahul Kadam", "email": "rahul@test.com", "password": "••••••" }
+
+// Response 201
+{ "id": "...", "name": "Rahul Kadam", "role": "engineer" }
+```
+
 ---
 
 ### Tickets
 
 | Method | Endpoint | Description | Access |
 |--------|----------|-------------|--------|
-| POST | `/tickets` | Create new ticket | User |
-| GET | `/tickets` | Get own tickets (user) / all tickets (admin) | User/Admin |
-| GET | `/tickets/:id` | Get single ticket detail | User (own) / Admin |
-| PATCH | `/tickets/:id/status` | Update ticket status | Admin |
+| POST | `/tickets` | Create new ticket (auto-assigns least-loaded engineer) | User |
+| GET | `/tickets` | Get own tickets (user) / assigned tickets (engineer) / all tickets (admin) | User/Engineer/Admin |
+| GET | `/tickets/:id` | Get single ticket detail | User (own) / Engineer (assigned) / Admin |
+| PATCH | `/tickets/:id/status` | Update ticket status (acknowledge = first status change) | Engineer/Admin |
+| PATCH | `/tickets/:id/assign` | Reassign ticket to a different engineer | Admin |
 
 **POST /tickets**
 ```json
@@ -118,7 +130,16 @@ Base URL: `/api`
 { "status": "In Progress" }
 
 // Response 200
-{ "id": "...", "status": "In Progress" }
+{ "id": "...", "status": "In Progress", "acknowledged": true }
+```
+
+**PATCH /tickets/:id/assign**
+```json
+// Request (Admin only)
+{ "engineerId": "..." }
+
+// Response 200
+{ "id": "...", "assignedTo": "..." }
 ```
 
 ---

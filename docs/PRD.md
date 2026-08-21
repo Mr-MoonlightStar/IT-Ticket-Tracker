@@ -30,8 +30,9 @@ This app solves that by providing a structured, trackable, SLA-driven ticketing 
 
 | Role | Description |
 |------|-------------|
-| **User (Employee)** | Raises tickets for IT issues, tracks their own ticket status, communicates via comments |
-| **Admin (Support Agent)** | Views all tickets, updates status, resolves issues, monitors SLA compliance |
+| **Employee (User)** | Raises tickets for IT issues, tracks their own ticket status, communicates via comments |
+| **Engineer** | Receives assigned tickets, acknowledges and resolves them, communicates via comments. SLA acknowledgement is tracked against the assigned engineer's action |
+| **Admin** | Full access — creates engineer accounts, views all tickets, manually reassigns tickets, monitors SLA compliance across the team |
 
 ---
 
@@ -46,15 +47,18 @@ This app solves that by providing a structured, trackable, SLA-driven ticketing 
 
 ## 5. Scope — MVP Features
 
-- [ ] User authentication (Signup/Login) with roles: `user`, `admin`
+- [ ] User authentication (Signup/Login) with roles: `user`, `engineer`, `admin`
+- [ ] Admin can create engineer accounts
 - [ ] User can create a new ticket (title, description, category, priority)
 - [ ] User can view list/status of their own tickets
-- [ ] Admin can view all tickets across all users
-- [ ] Admin can update ticket status (`Open` → `In Progress` → `Resolved`)
-- [ ] Comment/remark thread on each ticket (both user and admin can post)
+- [ ] Ticket auto-assignment: round-robin to the least-loaded engineer on creation
+- [ ] Admin can manually reassign a ticket to a different engineer (with each engineer's current load shown)
+- [ ] Engineer can view tickets assigned to them and acknowledge/update status
+- [ ] Admin can view all tickets across all users and engineers
+- [ ] Comment/remark thread on each ticket (user, engineer, and admin can post)
 - [ ] Basic dashboard with ticket counts (Open / In Progress / Resolved)
 - [ ] SLA tracking:
-  - Acknowledgement SLA: 15 minutes from ticket creation
+  - Acknowledgement SLA: 15 minutes from ticket creation, tracked against the assigned engineer's acknowledgement action
   - Resolution SLA by priority: High – 4 hrs, Medium – 24 hrs, Low – 72 hrs
   - Automatic breach detection and flagging
   - SLA breach count visible on admin dashboard
@@ -67,7 +71,7 @@ This app solves that by providing a structured, trackable, SLA-driven ticketing 
 - File/screenshot attachments
 - Advanced analytics/charts
 - Search and filtering
-- Multi-level admin roles (e.g., team lead vs agent)
+- Team lead / senior engineer tier above regular engineers
 
 *(These may be added in a future version after MVP is complete.)*
 
